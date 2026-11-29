@@ -140,8 +140,8 @@ const App = {
           this.setRouteHash(targetHash);
           this.switchView(targetView);
         } else {
-          this.setRouteHash('#languages');
-          this.switchView('languages');
+          this.setRouteHash('#login');
+          this.switchView('student-login');
         }
       });
     }
@@ -1152,13 +1152,9 @@ const App = {
       this.updateRoleBasedNavigation();
       this.renderUserBadge();
     } else {
-      if (mainNav) mainNav.style.display = 'block';
+      if (mainNav) mainNav.style.display = 'none';
       if (navUser) navUser.style.display = 'none';
       if (authBtns) authBtns.style.display = 'flex';
-      publicItems.forEach(item => {
-        item.style.display = 'block';
-        item.hidden = false;
-      });
       authOnlyItems.forEach(item => {
         item.style.display = 'none';
         item.hidden = true;
@@ -1183,16 +1179,14 @@ const App = {
       return;
     }
 
-    // Unauthenticated visitors: allow login views + public learning views (Home, Courses, Compilers, Examples, Labs)
+    // Unauthenticated visitors: always show the clean login screen (Student or Teacher/Developer)
     if (!this.state.isAuthenticated || !this.state.account) {
       if (hash === 'admin-login' || hash === 'admin' || path.startsWith('/admin')) {
         this.switchView('admin-login');
-        return;
-      }
-      if (hash === 'login' || hash === 'student-login' || path === '/login' || hash === 'dashboard' || hash === 'report') {
+      } else {
         this.switchView('student-login');
-        return;
       }
+      return;
     } else {
       // Authenticated student: block admin/login routes and redirect to Student Portal
       if (
@@ -1836,6 +1830,11 @@ const App = {
     }
 
     this.state.activeView = viewName;
+    const mainNav = document.getElementById('main-nav-container');
+    if (mainNav) {
+      const isAuthView = (viewName === 'student-login' || viewName === 'admin-login');
+      mainNav.style.display = (isAuthView || !this.state.isAuthenticated) ? 'none' : 'block';
+    }
     const navMatchView = viewName === 'language-detail' ? 'languages' : viewName;
     document.querySelectorAll('.nav-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.view === navMatchView);
